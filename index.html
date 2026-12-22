@@ -399,6 +399,7 @@ html:not(.nojs) #dawn .hold{position:-webkit-sticky;position:sticky;top:0}
   #ads .stage{height:470px;margin-top:0}
   .slots{width:min(100%,520px);margin-top:0}
   .sim{padding:32px 34px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 44px;margin-top:44px;border-radius:34px}
+  .simtop{display:contents}
   .sim .res{grid-column:2;grid-row:1;position:static;margin:0;padding:0;background:none}
   .sim .slots{grid-column:1;grid-row:1/6;width:min(100%,460px);margin:0;align-self:center}
   .sim .res .n{font-size:68px}.sim .res .n small{font-size:28px}
@@ -540,11 +541,13 @@ html.nojs .doorwrap{display:none}
       <p class="lead">일주일에 몇 명이 오는지, 그중 몇 명이 다시 쓰는지, 다시 쓰는 분 중 몇 명이 결제하는지입니다. 직접 움직여 보시거나 FLIP에게 맡겨 보세요.</p>
     </div>
     <div class="sim js" id="sim">
+      <div class="simtop">
       <div class="res"><p>3월 20일 예상<br>유료 사용자</p><p class="n num" aria-live="polite"><span id="simn">5</span><small>명</small></p></div>
       <div class="slots stage" data-scene="sim" aria-hidden="true"></div>
       <div class="dial"><p class="t"><label for="dw">일주일에 오는 사람</label><output id="ow" for="dw">3명</output></p><p class="s">지금은 3명, 11월 광고 때는 16명</p><input type="range" id="dw" min="1" max="150" value="3"></div>
       <div class="dial"><p class="t"><label for="dr">그중 다시 쓰는 비율</label><output id="or" for="dr">28%</output></p><p class="s">지금은 28%, 덱을 두 개 이상 만든 분</p><input type="range" id="dr" min="5" max="80" value="28"></div>
       <div class="dial"><p class="t"><label for="dp">다시 쓰는 분 중 결제하는 비율</label><output id="op" for="dp">20%</output></p><p class="s">아직 아무도 모르는 숫자라 20%에 놓아 두었습니다</p><input type="range" id="dp" min="1" max="60" value="20"></div>
+      </div>
       <button type="button" class="btn b-flip go" id="go">FLIP에게 맡기기</button>
       <p class="simnote">지금까지 가입한 61명에 13주 동안 올 사람을 더해서 계산합니다. FLIP은 이 페이지에 들어 있는 계산식으로 움직입니다.</p>
     </div>
