@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeckFlip 팀 보고서</title>
+<meta name="description" content="팀원만 열 수 있습니다.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0D0F20">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="DeckFlip 팀 보고서">
+<meta property="og:description" content="비밀번호를 넣으면 열립니다.">
+<meta property="og:url" content="https://m20268222.github.io/88/pay/">
+<meta property="og:image" content="https://m20268222.github.io/88/pay/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="f.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"P88";font-weight:45 920;font-display:swap;src:url(f.woff2) format("woff2")}
+:root{--f:"P88","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--e:cubic-bezier(.2,.75,.25,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;background:#0D0F20;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{min-height:100%;min-height:100svh;margin:0;display:grid;place-items:center;padding:28px 20px;overflow-x:hidden;font-family:var(--f);font-size:17px;line-height:1.6;letter-spacing:-.02em;word-break:keep-all;color:#F4F5FC;background:radial-gradient(620px 520px at 50% 42%,rgba(92,102,255,.34),rgba(92,102,255,0)) #0D0F20;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+h1,p{margin:0}
+.stage{width:min(400px,100%);perspective:1500px}
+.card{position:relative;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.55,.05,.2,1)}
+.card.go{transform:rotateY(180deg)}
+form,.back{border-radius:32px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+form{padding:34px 28px 28px;background:#181B33;box-shadow:0 0 0 1px rgba(255,255,255,.11),0 50px 90px -40px rgba(80,96,255,.65)}
+.back{position:absolute;inset:0;display:grid;place-items:center;background:#F6F7FB;transform:rotateY(180deg)}
+.back img{width:92px;height:auto}
+.logo{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700;letter-spacing:-.03em}
+.logo img{display:block;width:27px;height:auto}
+h1{margin-top:34px;font-size:clamp(28px,8.4vw,34px);font-weight:680;line-height:1.3;letter-spacing:-.045em}
+label{display:block;margin-top:30px;font-size:16px;font-weight:600;color:#B7BBD5}
+input{display:block;width:100%;height:56px;margin-top:8px;padding:0 18px;font:inherit;font-size:18px;font-weight:560;letter-spacing:-.02em;color:#fff;background:#0D0F20;border:1.5px solid #3A4070;border-radius:16px;outline:0;-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:#7C8BFF;box-shadow:0 0 0 4px rgba(124,139,255,.24)}
+input::placeholder{color:#7F86AB;font-weight:500;opacity:1}
+button{display:block;width:100%;height:56px;margin-top:12px;font:inherit;font-size:18px;font-weight:680;letter-spacing:-.03em;color:#fff;text-align:center;background:linear-gradient(90deg,#6D49E8,#3767E8);border:0;border-radius:16px;cursor:pointer;touch-action:manipulation;transition:opacity .2s}
+button:focus-visible{outline:3px solid #9DB0FF;outline-offset:3px}
+form.busy button{opacity:.6}
+#msg{min-height:27px;margin-top:14px;font-size:16px;color:#FFB4A9}
+form.no{animation:no .36s}
+@keyframes no{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.wash{position:fixed;inset:0;z-index:9;pointer-events:none;background:#F6F7FB;opacity:0;transition:opacity .34s}
+.wash.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="stage"><div class="card" id="card">
+  <form id="form" autocomplete="off">
+    <div class="logo"><img src="logo.png" alt="" width="54" height="40">DeckFlip</div>
+    <h1>팀원만 열 수 있는<br>보고서입니다</h1>
+    <label for="pw">비밀번호</label>
+    <input id="pw" name="team-word" type="text" placeholder="단톡방에 적힌 단어" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <button id="go">열기</button>
+    <p id="msg" role="alert"><noscript>사파리나 크롬으로 열어 주세요.</noscript></p>
+  </form>
+  <div class="back" aria-hidden="true"><img src="logo.png" alt="" width="54" height="40"></div>
+</div></main>
+<div class="wash" id="wash"></div>
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id)},form=$("form"),pw=$("pw"),go=$("go"),msg=$("msg"),NAME="df-team-233c18e5",file=null,busy=false;
+  var quiet=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function wait(t){return new Promise(function(s){setTimeout(s,quiet?0:t)})}
+  function get(){
+    if(!file)file=fetch("r.bin").then(function(r){if(!r.ok)throw new Error("net");return r.arrayBuffer()}).then(function(b){return new Uint8Array(b)},function(){file=null;throw new Error("net")});
+    return file;
+  }
+  function plain(s){return s.normalize("NFC").replace(/[\s'"\u2018\u2019\u201c\u201d.,]/g,"").toLowerCase()}
+  function stretch(word,salt){
+    var s=crypto.subtle;
+    return s.importKey("raw",new TextEncoder().encode(plain(word)),"PBKDF2",false,["deriveBits"]).then(function(k){
+      return s.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:salt,iterations:1500000},k,256);
+    }).then(function(b){return new Uint8Array(b)});
+  }
+  function read(b,raw){
+    return crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]).then(function(k){
+      return crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(16,28)},k,b.slice(28));
+    }).then(function(d){return new TextDecoder().decode(d)});
+  }
+  function keep(raw){try{if(raw)localStorage.setItem(NAME,btoa(String.fromCharCode.apply(null,raw)));else localStorage.removeItem(NAME)}catch(e){}}
+  function kept(){try{var v=localStorage.getItem(NAME);return v?Uint8Array.from(atob(v),function(c){return c.charCodeAt(0)}):null}catch(e){return null}}
+  function show(html){
+    $("card").classList.add("go");
+    return wait(560).then(function(){$("wash").classList.add("on");return wait(340)}).then(function(){
+      document.open();document.write(html);document.close();window.scrollTo(0,0);
+    });
+  }
+  function state(on){busy=on;form.classList.toggle("busy",on);go.textContent=on?"여는 중":"열기"}
+  function fail(e){
+    state(false);
+    msg.textContent=e&&e.message==="net"?"인터넷 연결을 확인하고 다시 눌러 주세요.":"비밀번호가 다릅니다. 다시 확인해 주세요.";
+    form.classList.remove("no");void form.offsetWidth;form.classList.add("no");
+  }
+  if(!(window.crypto&&crypto.subtle&&window.TextDecoder&&window.fetch)){msg.textContent="사파리나 크롬으로 열어 주세요.";go.disabled=true;return}
+  get().catch(function(){});
+  form.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    if(busy)return;
+    if(!plain(pw.value)){pw.focus();return}
+    msg.textContent="";state(true);pw.blur();
+    var raw;
+    wait(60).then(get).then(function(b){return stretch(pw.value,b.slice(0,16)).then(function(k){raw=k;return read(b,k)})})
+      .then(function(html){keep(raw);return show(html)}).catch(fail);
+  });
+  var old=kept();
+  if(old){
+    state(true);
+    get().then(function(b){return read(b,old)}).then(show).catch(function(e){if(!e||e.message!=="net")keep(null);state(false)});
+  }
+})();
+</script>
+</body>
+</html>
